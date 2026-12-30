@@ -1,0 +1,28 @@
+name: 补充或纠正一句泰州话
+description: 写下你家常说的一句话，或补充同一句话在不同地方、不同场合的说法。
+title: "[泰州话] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        写不准的字可以用同音字暂记。这里会公开显示，请自己编个例子，别贴真实聊天、姓名、联系方式、详细住址、录音或个人词库。
+  - type: textarea
+    id: meaning
+    attributes:
+      label: 用普通话怎么说？
+      description: 如果来纠错，也可以附上程序原来的写法。
+      placeholder: "早点回家。词表里写的是「早点家去」。"
+    validations:
+      required: true
+  - type: textarea
+    id: dialect
+    attributes:
+      label: 你会怎么说？一般在什么场合用？
+      placeholder: "我在家里等人，打电话催对方回来，会说「早点家来」。"
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: 你在哪儿听过或读到过？（选填）
+      description: 家里常说的，写个大致地区就好。书里读到的，可以留下书名、页码或公开链接。自己试着造的句子也欢迎，注明「拟写」即可。

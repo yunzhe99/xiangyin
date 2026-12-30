@@ -1,0 +1,9 @@
+<RCC>
+    <qresource prefix="/dialect">
+        <file alias="phrases.tsv">data/phrases.tsv</file>
+        <file alias="guide.txt">data/guide.txt</file>
+        <file alias="seal.png">assets/seal.png</file>
+        <file alias="demo.json">examples/demo.json</file>
+        <file alias="blind-test.html">examples/blind-test.html</file>
+    </qresource>
+</RCC>

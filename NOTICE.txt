@@ -1,0 +1,51 @@
+Xiangyin / 乡音 0.3.1 — source distribution
+
+Xiangyin is free software under the GNU General Public License, version 3
+or (at your option) any later version. See LICENSE. The program comes
+without any warranty, including merchantability or fitness for a
+particular purpose.
+
+Upstream work
+-------------
+QTranslate, Copyright (C) 2026 YoukaiCat, GPL-3.0-or-later
+https://github.com/YoukaiCat/QTranslate/tree/bede97642f590a82e8cc652a869a674ca403deb2
+
+Xiangyin retains and adapts the hotkey sequence, Windows hotkey manager,
+selection grabber and window activation code in src/core and src/platform.
+Changes in December 2026 include selection and clipboard handling. The
+dialect engine, desktop panel, tray app, model adapters, examples, tests
+and build configuration are specific to Xiangyin.
+
+For sources, regions and limitations of the sample phrases, see
+data/SOURCES.md. References to third-party publications do not imply
+that those works are distributed under the license of this program.
+
+External dependencies
+---------------------
+This repository does not ship Qt, the compiler runtime, llama.cpp,
+model weights or the OpenAI Codex client. These components have their
+own terms. The following versions identify the development setup and
+the downloads pinned in scripts/setup-local-model.ps1.
+
+Qt 6.8.3 (Core, Gui, Widgets, Network and Windows platform plugin)
+Copyright (C) The Qt Company Ltd. and other contributors.
+https://code.qt.io/cgit/qt/qtbase.git/tree/?h=v6.8.3
+MinGW-w64, GCC 13.1.0 x86_64
+https://www.mingw-w64.org/
+https://gcc.gnu.org/releases.html
+
+Optional local inference uses a separate llama-server process.
+llama.cpp b13801, ggml authors, MIT
+https://github.com/ggml-org/llama.cpp/blob/b13801/LICENSE
+https://github.com/ggml-org/llama.cpp/releases/download/b13801/llama-b13801-bin-win-vulkan-x64.zip
+SHA-256 302b14a070213d5d51ffa39feb1ca55e1036f3a86ca02278d364af42b5b481a1
+The download includes LICENSE-LLVM-OpenMP for the OpenMP runtime.
+
+Qwen3-4B-Instruct-2507 by Qwen, quantized by Unsloth, Apache-2.0
+https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507
+https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+SHA-256 3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597
+
+Optional cloud processing invokes the user's own installation of the
+OpenAI Codex desktop CLI with ChatGPT sign-in.
+https://developers.openai.com/codex/noninteractive/

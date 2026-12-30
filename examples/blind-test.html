@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>乡音 · 泰州话盲评</title>
+<style>
+:root{--paper:#f6f4eb;--ink:#173e35;--muted:#586b63;--green:#15614f;--blue:#315e8c;--rule:#d4dbd0;--serif:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:990px;margin:0 auto;padding:clamp(18px,4vw,42px) clamp(17px,5vw,52px) 26px}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:transparent;border:0;padding:0;cursor:pointer;touch-action:manipulation;border-radius:9px;min-height:44px}
+button:focus-visible{outline:3px solid #4587bf;outline-offset:4px}
+button:disabled{cursor:default;opacity:.38}
+header,.brand,.tools,.line,.actions,.between,.reveal,.tally{display:flex;align-items:center}
+header,.line,.actions,.between{justify-content:space-between}
+header{padding-bottom:15px;border-bottom:1px solid var(--rule)}
+.brand{gap:12px;font-weight:600;letter-spacing:.08em}
+.brand b{font:700 24px var(--serif);letter-spacing:.12em}
+.brand span{font-size:14px;color:var(--muted);border-left:1px solid var(--rule);padding-left:13px}
+.tools{gap:22px}
+.link{color:var(--blue);font-size:15px;font-weight:550}
+.reset{color:var(--muted)}
+.line{margin:28px 0 9px;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.line b{font-weight:600;color:var(--green)}
+.track{height:4px;background:#dfe4d9;overflow:hidden;border-radius:4px}
+#progress{height:100%;background:var(--green)}
+h1{font:700 clamp(25px,3.9vw,37px)/1.4 var(--serif);margin:27px 0 17px;letter-spacing:.035em}
+.original{padding:3px 0 3px 17px;border-left:3px solid #85a79a;margin:0 0 26px}
+.original small{color:var(--muted);font-size:14px;letter-spacing:.1em}
+#source,.translation{overflow-wrap:anywhere;white-space:pre-wrap}
+#source{font-size:clamp(19px,2.3vw,23px);line-height:1.6;margin:3px 0 0}
+.pair,.ties{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.card,.tie{background:#fffef8;border:1px solid #d3dbcf}
+.card{display:flex;flex-direction:column;text-align:left;min-width:0;min-height:210px;padding:21px 23px 18px;border-radius:16px;box-shadow:0 3px 8px #243c2c05}
+.between{gap:8px;width:100%}
+.letter{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#e5ede5;color:var(--green);font:700 19px var(--serif)}
+.origin{color:var(--blue);font-size:14px;font-weight:600}
+.translation{display:block;font:600 clamp(23px,2.9vw,29px)/1.6 var(--serif);margin:16px 0 24px;letter-spacing:.03em}
+.choice,.tie{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:550;color:var(--muted)}
+.choice{margin-top:auto}
+.ties{margin-top:13px}
+.tie{justify-content:center;background:transparent;min-height:50px}
+.dot{display:inline-block;width:17px;height:17px;border:1.5px solid #8c9d92;border-radius:50%;flex-shrink:0}
+button[aria-pressed=true]{background:#e7f1e8;border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);color:var(--green)}
+[aria-pressed=true] .choice{color:var(--green)}
+[aria-pressed=true] .dot{background:var(--green);border:4px solid #f8fcf7;outline:1px solid var(--green)}
+@media (hover:hover){.link:hover{text-decoration:underline;text-underline-offset:5px}.card:hover,.tie:hover{border-color:var(--green)}.primary:hover{background:#104d3e}}
+.hint{font-size:14px;color:var(--muted);margin:13px 0 23px;text-align:center}
+.actions{border-top:1px solid var(--rule);padding-top:18px;gap:12px}
+.nav{min-width:112px;font-weight:550;padding:0 18px;min-height:47px;border:1px solid #b7c7bb}
+.primary{background:var(--green);border-color:var(--green);color:#fff}
+.reveal{justify-content:center;gap:8px}
+footer{font-size:13px;text-align:center;color:var(--muted);margin-top:30px;line-height:1.9}
+#summary h1{margin:32px 0 5px}
+#summary p{color:var(--muted);margin:0 0 20px}
+.scores{background:#fffef8;border:1px solid var(--rule);border-radius:16px;padding:6px 24px;margin-bottom:22px}
+.tally{gap:18px;padding:14px 0;font-weight:550}
+.tally+.tally{border-top:1px solid #e6e9df}
+.tally .name{width:155px}
+.bar{display:block;flex:1;background:#edf0e9;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:8px;background:#95a79c}
+.tally:first-child i{background:var(--green)}
+.tally:nth-child(2) i{background:var(--blue)}
+.n{text-align:right;min-width:42px;font-size:19px;font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.vertical{display:none}
+@media(max-width:640px){
+  .brand{gap:8px}.brand b{font-size:21px}.brand span{padding-left:8px;font-size:12px}.brand svg{width:32px}
+  .tools{gap:13px}.link{font-size:14px}header{padding-bottom:8px}
+  .line{margin:16px 0 7px}h1{margin:19px 0 13px;letter-spacing:0}
+  .original{margin-bottom:18px;padding-left:12px}
+  .pair{grid-template-columns:1fr;gap:11px}
+  .card{min-height:0;padding:13px 16px;border-radius:13px}
+  .translation{margin:9px 0 11px;line-height:1.5;font-size:22px}
+  .letter{width:27px;height:27px;font-size:17px}
+  .choice,.tie{font-size:15px}.ties{margin-top:11px;gap:11px}
+  .hint{font-size:13px;margin:12px 0 16px}
+  .nav{min-width:88px;padding:0 12px;font-size:15px}.actions{padding-top:13px;gap:4px}
+  .horizontal{display:none}.vertical{display:inline}
+  .scores{padding:4px 15px}.tally{gap:10px}.tally .name{width:135px;font-size:15px}
+  footer{margin-top:22px;font-size:12px}
+}
+@media(max-width:360px){.brand span,.reveal svg{display:none}.nav{min-width:74px;padding:0 7px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" fill="none">
+        <rect width="40" height="40" rx="12" fill="#18594a"/>
+        <g stroke="#fffdf1" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 17Q12 17 20 9Q28 17 33 17M12 17V23M28 17V23M18 22V17H22V22"/>
+          <path d="M7 26Q10 24 13 26T20 26T27 26T33 26M12 31Q15 29 18 31T25 31T29 30" stroke="#acdecd"/>
+        </g>
+      </svg>
+      <b>乡音</b><span>泰州话盲评</span>
+    </div>
+    <div class="tools">
+      <button class="link" id="results">看票数</button>
+      <button class="link reset" id="reset">重置</button>
+    </div>
+  </header>
+  <section id="reading" aria-labelledby="question">
+    <div class="line"><b id="position"></b><span id="voted"></span></div>
+    <div class="track" aria-hidden="true"><div id="progress"></div></div>
+    <h1 id="question">哪句更像家里人说的话？</h1>
+    <div class="original"><small>普通话</small><p id="source"></p></div>
+    <div role="group" aria-labelledby="question">
+      <div class="pair">
+        <button type="button" class="card" data-pick="0" aria-pressed="false">
+          <span class="between"><span class="letter">甲</span><span class="origin"></span></span>
+          <span class="translation"></span>
+          <span class="choice"><i class="dot"></i><span class="horizontal">左边更像</span><span class="vertical">上面更像</span></span>
+        </button>
+        <button type="button" class="card" data-pick="1" aria-pressed="false">
+          <span class="between"><span class="letter">乙</span><span class="origin"></span></span>
+          <span class="translation"></span>
+          <span class="choice"><i class="dot"></i><span class="horizontal">右边更像</span><span class="vertical">下面更像</span></span>
+        </button>
+      </div>
+      <div class="ties">
+        <button type="button" class="tie" data-pick="2" aria-pressed="false"><i class="dot"></i>都像</button>
+        <button type="button" class="tie" data-pick="3" aria-pressed="false"><i class="dot"></i>都不像</button>
+      </div>
+    </div>
+    <p class="hint">每句随机排位。再点一次取消选择，不选就能跳过。</p>
+    <nav class="actions" aria-label="切换试读句子">
+      <button id="prev" class="nav">← 上一句</button>
+      <button id="reveal" class="link reveal">
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span id="revealLabel">揭晓本句</span>
+      </button>
+      <button id="next" class="nav primary">下一句 →</button>
+    </nav>
+  </section>
+  <section id="summary" hidden aria-labelledby="summaryTitle">
+    <h1 id="summaryTitle">我的选择</h1>
+    <p id="summaryText"></p>
+    <div class="scores" id="scores"></div>
+    <div class="actions">
+      <button id="back" class="nav">← 返回试读</button>
+      <button id="unanswered" class="nav primary">看未选的句子 →</button>
+    </div>
+  </section>
+  <footer>例句均为虚构。票数只反映你的个人语感，不能代表模型得分。<br>选择只在当前页面有效，刷新或关闭后清空。</footer>
+  <div id="live" class="sr" role="status" aria-live="polite"></div>
+</main>
+<script>
+'use strict';
+const rows=[{"source":"你明天几点下班？我想去你家坐坐，顺便把书还给你。","local":"你明朝几点下工啊？我想去你家坐坐，顺便把书还你。","cloud":"你明朝几点下班啊？我想上你家去坐坐，顺便把书还给你。"},{"source":"我刚才在菜场碰巧遇见你妈妈了，她说你经常一边做饭一边听歌。","local":"我刚才在菜场将巧遇见你妈妈了，她说你常势一头做饭一头听歌。","cloud":"我刚才在菜场将巧碰到你妈妈了，她说你常势一头烧饭一头听歌。"},{"source":"我电脑没电了，你能不能帮我找一下充电器？","local":"我电脑没电了，你个能帮我找一下充电器啊？","cloud":"我电脑没得电了，你个能帮我找下子充电器啊？"},{"source":"今天晚上别等我吃饭了，我得加班到8点半。","local":"今朝晚上别等我吃饭了，我得加班到8点半。","cloud":"今朝晚上不要等我吃夜饭啦，我得加班到8点半。"},{"source":"你吃过饭了吗？","local":"你个曾吃饭啊？","cloud":"你个曾吃饭啊？"},{"source":"这件衣服真耐穿，买了3年还跟新的一样。","local":"这件衣裳见穿，买了3年还跟新的一样。","cloud":"这件衣裳真见穿，买了3年还跟新的一样。"},{"source":"妈，我还在公司，九点前回家，你别等我。","local":"妈，我还在公司，九点前家去，你别等我。","cloud":"妈，我还在公司，九点前家去，你不要等我噢。"},{"source":"这件衣服我蛮喜欢，就是嫌贵了点。","local":"这件衣裳我蛮欢喜，就是嫌贵了点。","cloud":"这件衣裳我蛮欢喜的，就是嫌贵了点。"},{"source":"再顺路帮我买两斤糖，别买成两袋。","local":"再顺顺路帮我买两斤糖，别买成两袋。","cloud":"再顺路同我买两斤糖，不要买成两袋噢。"},{"source":"你刚才买了什么？明天还打算买什么？","local":"你刚才买的什呢？明天打算买什呢？","cloud":"你刚才买的什呢？明朝还打算买什呢？"}];
+const names = {cloud:'GPT-6.3 Astra', local:'本地千问 4B', both:'都像', neither:'都不像', skip:'未选'};
+const $ = id => document.getElementById(id);
+const cards = [...document.querySelectorAll('.card')];
+const choices = [...document.querySelectorAll('[data-pick]')];
+let index = 0, states = [];
+
+function start() {
+  index = 0;
+  states = rows.map(() => ({
+    order:Math.random() < 0.5 ? ['local','cloud'] : ['cloud','local'],
+    pick:null, visible:false, seen:false
+  }));
+  read(0);
+}
+function read(i) {
+  index = i;
+  $('reading').hidden = false;
+  $('summary').hidden = true;
+  window.scrollTo(0, 0);
+  $('results').hidden = false;
+  $('source').textContent = rows[i].source;
+  $('position').textContent = '第 ' + (i+1) + ' 句 / 共 ' + rows.length + ' 句';
+  $('progress').style.width = ((i+1)/rows.length*100) + '%';
+  $('prev').disabled = i === 0;
+  $('next').textContent = i === rows.length-1 ? '看票数 →' : '下一句 →';
+  cards.forEach((card, side) => {
+    card.querySelector('.translation').textContent = rows[i][states[i].order[side]];
+  });
+  sync();
+  $('live').textContent = $('position').textContent + '。' + rows[i].source;
+}
+function sync() {
+  const state = states[index];
+  $('voted').textContent = '已选 ' + states.filter(s => s.pick !== null).length + ' 句';
+  choices.forEach(b => b.setAttribute('aria-pressed', String(state.pick === Number(b.dataset.pick))));
+  cards.forEach((card, side) => {
+    card.querySelector('.origin').textContent = state.visible ? names[state.order[side]] : '';
+  });
+  $('revealLabel').textContent = state.visible ? '隐藏出处' : '揭晓本句';
+  $('reveal').setAttribute('aria-expanded', String(state.visible));
+}
+function summary() {
+  const totals = {cloud:0, local:0, both:0, neither:0, skip:0};
+  for (const s of states) {
+    const key = s.pick === null ? 'skip' : [...s.order,'both','neither'][s.pick];
+    totals[key]++;
+  }
+  $('scores').replaceChildren();
+  for (const key of Object.keys(totals)) {
+    const row = document.createElement('div');
+    row.className = 'tally';
+    const label = document.createElement('span');
+    label.className = 'name';
+    label.textContent = names[key];
+    const bar = document.createElement('span');
+    bar.className = 'bar';
+    const fill = document.createElement('i');
+    fill.style.width = (totals[key]/rows.length*100) + '%';
+    bar.append(fill);
+    const value = document.createElement('span');
+    value.className = 'n';
+    value.textContent = totals[key] + ' 句';
+    row.append(label, bar, value);
+    $('scores').append(row);
+  }
+  const seen = states.filter(s => s.seen && s.pick !== null).length;
+  $('summaryText').textContent = '共 ' + rows.length + ' 句，已选 ' + (rows.length - totals.skip)
+    + ' 句。都像和都不像单独统计。' + (seen ? '已选中有 ' + seen + ' 句查看过出处。' : '');
+  $('unanswered').hidden = totals.skip === 0;
+  $('reading').hidden = true;
+  $('summary').hidden = false;
+  window.scrollTo(0, 0);
+  $('results').hidden = true;
+  $('live').textContent = $('summaryText').textContent;
+  $('back').focus({preventScroll:true});
+}
+choices.forEach(b => b.onclick = () => {
+  const value = Number(b.dataset.pick), s = states[index];
+  s.pick = s.pick === value ? null : value;
+  sync();
+});
+$('reveal').onclick = () => {
+  const s = states[index];
+  s.visible = !s.visible;
+  s.seen = true;
+  sync();
+  $('live').textContent = s.visible ? '甲是' + names[s.order[0]] + '，乙是' + names[s.order[1]] : '出处已隐藏';
+};
+$('prev').onclick = () => { if (index > 0) read(index-1); };
+$('next').onclick = () => index+1 < rows.length ? read(index+1) : summary();
+$('results').onclick = summary;
+$('back').onclick = () => read(index);
+$('unanswered').onclick = () => {
+  const i = states.findIndex(s => s.pick === null);
+  if (i >= 0) read(i);
+};
+$('reset').onclick = () => {
+  if (confirm('清空所有选择并重新随机排位？')) start();
+};
+start();
+</script>
+</body>
+</html>
