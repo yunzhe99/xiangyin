@@ -125,7 +125,9 @@ QMenu::item {padding:6px 18px;}
 QMenu::item:selected {background:#d9ede4;}
 )qss";
 } // namespace
-Panel::Panel(Engine &engine, const QString &personalFile) : m_engine(engine), file(personalFile)
+Panel::Panel(Engine &engine, const QString &personalFile)
+    : m_engine(engine), file(personalFile),
+      settingsPath(QFileInfo(personalFile).dir().filePath("xiangyin.ini"))
 {
     setObjectName("main");
     setWindowTitle("乡音 · 泰州话转换");
@@ -149,6 +151,9 @@ Panel::Panel(Engine &engine, const QString &personalFile) : m_engine(engine), fi
     book = button("我的词库", "chip");
     head->addWidget(book);
     connect(book, &QPushButton::clicked, this, [this] { openBook(); });
+    configureApi = button("API 设置", "chip");
+    head->addWidget(configureApi);
+    connect(configureApi, &QPushButton::clicked, this, [this] { apiSettings(); });
     root->addLayout(head);
 
     auto *paper = new QFrame;
@@ -172,15 +177,21 @@ Panel::Panel(Engine &engine, const QString &personalFile) : m_engine(engine), fi
     p->addWidget(m_input, 1);
     auto tools = new QHBoxLayout;
     modelStatus = label("词表即时预览，千问参考方言资料改写");
+    modelStatus->setWordWrap(true);
+    modelStatus->setMinimumWidth(160);
     tools->addWidget(modelStatus, 1);
     ask = button("本机千问 4B", "local");
     ask->setAccessibleName("用本地千问转换");
     ask->setToolTip("Ctrl + Enter · 在本机运行，不上传原文");
     tools->addWidget(ask);
-    askCloud = button("云端 · GPT-6.3 Astra", "cloud");
+    askCloud = button("Codex 订阅", "local");
     askCloud->setAccessibleName("发送给 Codex 订阅的 GPT-6.3 Astra");
     askCloud->setToolTip("使用 Codex 订阅发送当前原文和公开资料。个人词库留在本机。");
     tools->addWidget(askCloud);
+    askApi = button("我的 API", "cloud");
+    askApi->setAccessibleName("使用自己的 API 改写");
+    tools->addWidget(askApi);
+    connect(askApi, &QPushButton::clicked, this, &Panel::translateApi);
     connect(askCloud, &QPushButton::clicked, this, [this] { translateCloud(); });
     p->addLayout(tools);
     connect(ask, &QPushButton::clicked, this, [this] { translate(); });
@@ -306,8 +317,13 @@ Panel::Panel(Engine &engine, const QString &personalFile) : m_engine(engine), fi
         status = s;
         refresh();
     });
-    connect(&codex, &CodexModel::completed, this, [this](const QString &text, const QString &error) {
+    connect(&api, &ApiModel::progress, this, [this](const QString &s) {
+        status = s;
+        refresh();
+    });
+    auto cloudDone = [this](const QString &text, const QString &error) {
         if (!text.isEmpty()) {
+            apiResultName = sender() == &api ? apiModelName : QString();
             cloudAnswer = text;
             showModel = true;
             showCloud = true;
@@ -316,7 +332,9 @@ Panel::Panel(Engine &engine, const QString &personalFile) : m_engine(engine), fi
         errorText = error;
         status.clear();
         refresh();
-    });
+    };
+    connect(&codex, &CodexModel::completed, this, cloudDone);
+    connect(&api, &ApiModel::completed, this, cloudDone);
     connect(edit, &QPushButton::clicked, this, [this] { changePair(m_input->toPlainText(), result()); });
     connect(copy, &QPushButton::clicked, this, [this] {
         QApplication::clipboard()->setText(result());
@@ -387,6 +405,8 @@ void Panel::clearModelResult()
 {
     model.cancel();
     codex.cancel();
+    api.cancel();
+    apiResultName.clear();
     answer.clear();
     cloudAnswer.clear();
     status.clear();
@@ -398,7 +418,7 @@ void Panel::clearModelResult()
 void Panel::translate()
 {
     const auto text = m_input->toPlainText();
-    if (codex.busy())
+    if (codex.busy() || api.busy())
         return;
     if (model.busy()) {
         model.cancel();
@@ -414,7 +434,7 @@ void Panel::translate()
 }
 void Panel::translateCloud()
 {
-    if (model.busy())
+    if (model.busy() || api.busy())
         return;
     if (codex.busy()) {
         codex.cancel();
@@ -440,7 +460,7 @@ void Panel::previewSelection(const QString &text)
 void Panel::unloadModel()
 {
     model.stop();
-    if (!codex.busy())
+    if (!codex.busy() && !api.busy())
         status.clear();
     refresh();
     message("千问已卸载，下次转换会重新加载");
@@ -455,20 +475,32 @@ void Panel::refresh()
     if (origin.startsWith("市志 "))
         origin = "《泰州市志》第 " + origin.mid(3) + " 页";
     const bool working = busy();
-    ask->setEnabled(ok && !codex.busy());
-    askCloud->setEnabled(ok && !model.busy());
+    ask->setEnabled(ok && !codex.busy() && !api.busy());
+    askCloud->setEnabled(ok && !model.busy() && !api.busy());
+    askApi->setEnabled(ok && !model.busy() && !codex.busy());
+    configureApi->setEnabled(!working);
     ask->setText(model.busy() ? "取消生成" : "本机千问 4B");
-    askCloud->setText(codex.busy() ? "取消等待" : "云端 · GPT-6.3 Astra");
+    askCloud->setText(codex.busy() ? "取消等待" : "Codex 订阅");
+    askApi->setText(api.busy() ? "取消等待" : apiHost.isEmpty() ? "配置 API" : "我的 API");
+    askApi->setToolTip(apiHost.isEmpty() ? "填写自己的模型与密钥"
+                                         : "发送至 " + apiHost + " · " + apiModelName + "，可能计费");
+    const QString cloudLabel = apiResultName.isEmpty() ? "看 GPT 结果" : "看 API 结果";
     compare->setVisible(!answer.isEmpty() || !cloudAnswer.isEmpty());
-    compare->setText(showModel ? "看词表结果" : showCloud ? "看 GPT 结果" : "看千问结果");
+    compare->setText(showModel ? "看词表结果" : showCloud ? cloudLabel : "看千问结果");
     switchModel->setVisible(!answer.isEmpty() && !cloudAnswer.isEmpty());
-    switchModel->setText(showCloud ? "看千问结果" : "看 GPT 结果");
-    modelStatus->setText(working                ? status
-                         : !errorText.isEmpty() ? errorText
-                                                : "点云端按钮会发送原文和公开资料，使用 Codex 订阅");
+    switchModel->setText(showCloud ? "看千问结果" : cloudLabel);
+    const auto info =
+        apiHost.isEmpty()
+            ? QString("离线预览 · 点击 Codex 会上传原文并使用订阅")
+            : QString("云端会发送原文 · 我的 API 可能计费\n%1")
+                  .arg(modelStatus->fontMetrics().elidedText(apiHost, Qt::ElideMiddle, 210));
+    modelStatus->setText(working ? status : !errorText.isEmpty() ? errorText : info);
     modelStatus->setStyleSheet(errorText.isEmpty() ? "" : "color:#a34e32;");
     if (showModel)
-        origin = showCloud ? "GPT-6.3 Astra · Codex" : "千问 4B · 本机";
+        origin = !showCloud ? "千问 4B · 本机"
+                 : apiResultName.isEmpty()
+                     ? "GPT-6.3 Astra · Codex"
+                     : "API · " + source->fontMetrics().elidedText(apiResultName, Qt::ElideRight, 190);
     if (showModel && (showCloud ? sampleCloud : sampleLocal))
         origin += " · 实测样例";
     source->setVisible(ok);
@@ -486,7 +518,7 @@ void Panel::refresh()
     else if (showModel)
         hint->setText(result == s ? "模型保留了原文" : "发之前核对人名、语气和意思");
     else if (c.text == s)
-        hint->setText("词表没匹配到，可以试试千问");
+        hint->setText("词表没匹配到，可选择模型改写");
     else if (c.source.contains("拟写"))
         hint->setText("拟写供参考，可按家里的习惯修改");
     else

@@ -63,6 +63,8 @@ int main(int argc, char **argv)
     panel.showMain();
     if (app.arguments().contains("--demo"))
         panel.showExample();
+    else
+        panel.firstRun();
     int code = app.exec();
     if (instance)
         CloseHandle(instance);

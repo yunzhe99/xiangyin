@@ -130,7 +130,7 @@ void LocalModel::launch()
     const auto exe = dir.absoluteFilePath("llama-server.exe");
     const QString model = "Qwen3-4B-Instruct-2507-Q4_K_M.gguf";
     if (!QFileInfo::exists(exe) || QFileInfo(dir.absoluteFilePath(model)).size() != 2497281120LL)
-        return finish({}, "缺少千问模型或运行库，请检查 runtime 目录");
+        return finish({}, "本机千问需另行下载，见使用说明。也可用自己的 API");
     QTcpServer probe;
     if (!probe.listen(QHostAddress::LocalHost, 0))
         return finish({}, "无法分配本机端口");

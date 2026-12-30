@@ -1,6 +1,7 @@
 #pragma once
 // Only built in the CONFIG+=smoke test target. Use isolated, synthetic text.
 #include "dialect_tests.h"
+#include "api_tests.h"
 #include "dialect/prompt.h"
 #include "app/localmodel.h"
 #include "comparisonchecks.h"
@@ -16,6 +17,7 @@ inline bool writeReport(const QString &path, const QString &text)
 inline int panelTests(QApplication &app, Engine &engine, const QString &folder)
 {
     QStringList errors = testEngine();
+    errors += testApi();
     QTemporaryDir tmp;
     const QString file = tmp.filePath("我的说法.json");
     if (!tmp.isValid())
@@ -27,6 +29,73 @@ inline int panelTests(QApplication &app, Engine &engine, const QString &folder)
         errors << "Screenshot";
     if (panel.result() != "你个曾吃饭啊？")
         errors << "Default";
+    bool sawWelcome = false;
+    QTimer::singleShot(40, &panel, [&] {
+        auto dialog = qobject_cast<QDialog *>(app.activeModalWidget());
+        if (!dialog)
+            return;
+        sawWelcome = true;
+        if (!dialog->grab().save(folder + "/welcome.png"))
+            errors << "Welcome screenshot";
+        dialog->reject();
+    });
+    panel.firstRun();
+    if (!sawWelcome)
+        errors << "First launch did not prompt";
+    QTimer::singleShot(40, &panel, [&] {
+        if (auto dialog = qobject_cast<QDialog *>(app.activeModalWidget())) {
+            errors << "Welcome repeated";
+            dialog->reject();
+        }
+    });
+    panel.firstRun();
+    QEventLoop wait;
+    QTimer::singleShot(80, &wait, &QEventLoop::quit);
+    wait.exec();
+    // This target links an in-memory credential store. Saving must not translate.
+    QTimer::singleShot(40, &panel, [&] {
+        auto dialog = qobject_cast<QDialog *>(app.activeModalWidget());
+        if (!dialog)
+            return;
+        const auto fields = dialog->findChildren<QLineEdit *>();
+        if (fields.size() == 3 && fields[2]->echoMode() == QLineEdit::Password) {
+            fields[0]->setText("https://example.invalid/v1/chat/completions");
+            fields[1]->setText("test-model");
+            fields[2]->setText("synthetic-test-key");
+            dialog->findChild<QPushButton *>("solid")->click();
+        } else {
+            errors << "Key field";
+        }
+        if (dialog->isVisible())
+            dialog->reject();
+    });
+    panel.apiSettings();
+    ApiStore::Config stored;
+    QString storeError;
+    if (!ApiStore::load(stored, storeError) || stored.key != "synthetic-test-key" ||
+        panel.result() != "你个曾吃饭啊？")
+        errors << "API setup";
+    QFile flags(tmp.filePath("xiangyin.ini"));
+    if (!flags.open(QIODevice::ReadOnly) || flags.readAll().contains("synthetic-test-key"))
+        errors << "Welcome file";
+    QTimer::singleShot(40, &panel, [&] {
+        auto dialog = qobject_cast<QDialog *>(app.activeModalWidget());
+        if (!dialog)
+            return;
+        const auto fields = dialog->findChildren<QLineEdit *>();
+        if (fields.size() != 3 || !fields[2]->text().isEmpty())
+            errors << "Stored API key exposed to form";
+        QTimer::singleShot(30, &panel, [&] {
+            if (auto confirm = qobject_cast<QMessageBox *>(app.activeModalWidget()))
+                confirm->button(QMessageBox::Yes)->click();
+        });
+        dialog->findChild<QPushButton *>("danger")->click();
+        if (dialog->isVisible())
+            dialog->reject();
+    });
+    panel.apiSettings();
+    if (!ApiStore::load(stored, storeError) || !stored.key.isEmpty())
+        errors << "API removal";
     panel.showExample();
     panel.editor()->moveCursor(QTextCursor::End);
     panel.editor()->clearFocus();
@@ -107,9 +176,10 @@ inline int panelTests(QApplication &app, Engine &engine, const QString &folder)
     panel.openBook();
     if (panel.result() != "你个曾吃饭啊")
         errors << "Revert";
-    if (!writeReport(folder + "/checks.txt",
-                     errors.isEmpty() ? "PASS - engine, examples, limit, persistence, search, deletion"
-                                      : errors.join("\n")))
+    if (!writeReport(folder + "/checks.txt", errors.isEmpty()
+                                                 ? "PASS - onboarding, API (simulated), engine, "
+                                                   "examples, limit, persistence, search, deletion"
+                                                 : errors.join("\n")))
         return 3;
     return errors.isEmpty() ? 0 : 1;
 }

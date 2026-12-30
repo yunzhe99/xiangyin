@@ -2,6 +2,7 @@
 #include "dialect/engine.h"
 #include "app/localmodel.h"
 #include "app/codexmodel.h"
+#include "app/apimodel.h"
 #include <QWidget>
 #include <QTemporaryDir>
 #include <QMap>
@@ -25,6 +26,8 @@ class Panel : public QWidget
     void previewSelection(const QString &text);
     void unloadModel();
     void showMain();
+    void firstRun();
+    void apiSettings(bool welcome = false);
     void setInput(const QString &text);
     void openBook(bool personalOnly = false);
     void changePair(QString key, QString value);
@@ -39,17 +42,22 @@ class Panel : public QWidget
     void translateCloud();
     void openBlindTest();
     std::unique_ptr<QTemporaryDir> blindDirectory;
-    bool busy() const { return model.busy() || codex.busy(); }
+    void translateApi();
+    bool busy() const { return model.busy() || codex.busy() || api.busy(); }
     void readPersonal();
     bool updatePersonal(const QString &key, const QString &value);
     Engine &m_engine;
     QString file;
+    const QString settingsPath;
     QMap<QString, QString> personal;
     QPlainTextEdit *m_input, *m_output;
     QLabel *source, *counter, *hint, *hotkey, *modelKeyLabel, *modelStatus;
     QPushButton *copy, *edit, *book, *ask, *compare;
     LocalModel model;
     CodexModel codex;
+    ApiModel api;
+    QPushButton *configureApi, *askApi;
+    QString apiModelName, apiHost, apiResultName;
     QPushButton *askCloud, *switchModel;
     QString cloudAnswer;
     bool showCloud = false, sampleCloud = false, sampleLocal = false;

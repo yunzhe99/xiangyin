@@ -1,4 +1,4 @@
-Xiangyin / 乡音 0.3.1 — source distribution
+Xiangyin / 乡音 0.4.0 — source distribution
 
 Xiangyin is free software under the GNU General Public License, version 3
 or (at your option) any later version. See LICENSE. The program comes
@@ -46,6 +46,7 @@ https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507
 https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
 SHA-256 3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597
 
-Optional cloud processing invokes the user's own installation of the
-OpenAI Codex desktop CLI with ChatGPT sign-in.
+Optional cloud processing uses the user's configured Chat Completions
+endpoint and API key, or the OpenAI Codex desktop CLI with ChatGPT
+sign-in. These are separate actions. No credentials are included.
 https://developers.openai.com/codex/noninteractive/

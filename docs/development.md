@@ -24,6 +24,12 @@
 
 普通构建用 `.\scripts\build.ps1`，产物在 `build\release`。两个脚本入口都支持 `-Jobs 2` 调整编译并发数。代码格式见 [根目录的 clang-format 配置](../.clang-format)。
 
+默认检查也使用内存中的假凭据和模拟 HTTP 响应，验证首次设置、跳过、清除、鉴权头、请求内容、取消和异常处理。不会读写 Windows 凭据，也不代表真实服务商已通过测试。
+
+### Windows 便携包
+
+正式构建完成后，运行 `.\scripts\package-windows.ps1 -LicenseDir .\licenses -OutDir .\dist`。请准备与构建工具链一致的许可文件。相同版本的 Qt 和 MinGW 可使用已发布便携包中的 `licenses` 目录，完整清单见[打包脚本](../scripts/package-windows.ps1)。脚本核对可执行文件版本，按清单复制运行库、公开资料和说明，输出 ZIP 和 SHA-256 校验值。发布前要在没有开发环境路径的干净目录中验证解压、首次提示及离线转换。
+
 ### 按需运行的检查
 
 以下参数只供测试程序使用。可在 Qt 环境中进入 `build-check`，用 PowerShell 的 `Start-Process -FilePath .\release\XiangyinChecks.exe -ArgumentList 'desktop' -Wait -PassThru` 等待进程退出，检查返回对象的 `ExitCode`。请先阅读对应的影响。
